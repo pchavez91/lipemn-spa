@@ -1,0 +1,27 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f5f7fa;
+  color: #17212b;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+main {
+  width: min(100% - 2rem, 48rem);
+  margin: 4rem auto;
+  padding: 2rem;
+  border: 1px solid #dce3ea;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+h1 {
+  margin-top: 0;
+}
+
+.error {
+  color: #a32121;
+}

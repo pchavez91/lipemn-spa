@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#eaf3f2" />
+    <title>Ingreso de mantención | Lipem Spa</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        color: #183137;
+        background: #edf3f3;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        --ink: #183137;
+        --muted: #64787c;
+        --line: #dce7e6;
+        --green: #147d72;
+        --green-dark: #0c625a;
+        --soft-green: #e8f5f2;
+        --orange: #e7a14b;
+        --danger: #a63c35;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        padding: 1.25rem 1rem 3rem;
+        background:
+          radial-gradient(ellipse at 12% 0%, #d8ece8 0, transparent 38rem),
+          #edf3f3;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+
+      .page {
+        width: min(100%, 56rem);
+        margin: 0 auto;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        margin: 0.25rem 0 1.5rem;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 2.8rem;
+        height: 2.8rem;
+        flex: 0 0 auto;
+        place-items: center;
+        border-radius: 0.9rem;
+        background: var(--green);
+        color: #fff;
+        font-size: 1.2rem;
+        font-weight: 800;
+        box-shadow: 0 0.4rem 1rem #147d7226;
+      }
+
+      .brand-name {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 750;
+        letter-spacing: 0.02em;
+      }
+
+      .brand-caption {
+        margin: 0.15rem 0 0;
+        color: var(--muted);
+        font-size: 0.77rem;
+      }
+
+      .intro {
+        margin: 0 0 1.25rem;
+      }
+
+      .eyebrow {
+        margin: 0 0 0.5rem;
+        color: var(--green-dark);
+        font-size: 0.75rem;
+        font-weight: 750;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        color: #12363b;
+        font-size: clamp(1.7rem, 6vw, 2.35rem);
+        letter-spacing: -0.045em;
+        line-height: 1.1;
+      }
+
+      .intro-copy {
+        max-width: 38rem;
+        margin: 0.65rem 0 0;
+        color: var(--muted);
+        font-size: 0.97rem;
+        line-height: 1.55;
+      }
+
+      .form-card {
+        overflow: hidden;
+        border: 1px solid #dfe9e8;
+        border-radius: 1.2rem;
+        background: #fff;
+        box-shadow: 0 1.2rem 3.5rem #20484b12;
+      }
+
+      .form-section {
+        padding: 1.25rem;
+      }
+
+      .form-section + .form-section {
+        border-top: 1px solid #edf1f0;
+      }
+
+      .section-heading {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.8rem;
+        margin-bottom: 1.1rem;
+      }
+
+      .section-number {
+        display: grid;
+        width: 2rem;
+        height: 2rem;
+        flex: 0 0 auto;
+        place-items: center;
+        border-radius: 0.7rem;
+        background: var(--soft-green);
+        color: var(--green-dark);
+        font-size: 0.82rem;
+        font-weight: 800;
+      }
+
+      .section-heading h2 {
+        margin: 0.05rem 0 0;
+        color: var(--ink);
+        font-size: 1.06rem;
+      }
+
+      .section-heading p {
+        margin: 0.22rem 0 0;
+        color: var(--muted);
+        font-size: 0.82rem;
+        line-height: 1.4;
+      }
+
+      .fields {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.95rem;
+      }
+
+      .field {
+        min-width: 0;
+      }
+
+      .field--full {
+        grid-column: 1 / -1;
+      }
+
+      label,
+      .field-label {
+        display: block;
+        margin-bottom: 0.42rem;
+        color: #30494d;
+        font-size: 0.82rem;
+        font-weight: 680;
+      }
+
+      .optional {
+        color: #829194;
+        font-size: 0.73rem;
+        font-weight: 450;
+      }
+
+      input:not([type="checkbox"]),
+      select,
+      textarea {
+        width: 100%;
+        min-height: 2.9rem;
+        border: 1px solid #d5e0df;
+        border-radius: 0.7rem;
+        outline: none;
+        background: #fcfdfd;
+        color: var(--ink);
+        padding: 0.72rem 0.82rem;
+        transition:
+          border-color 140ms ease,
+          box-shadow 140ms ease,
+          background 140ms ease;
+      }
+
+      textarea {
+        min-height: 6rem;
+        resize: vertical;
+      }
+
+      input::placeholder,
+      textarea::placeholder {
+        color: #9aa8a9;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: #54a89e;
+        background: #fff;
+        box-shadow: 0 0 0 3px #147d721a;
+      }
+
+      input:disabled {
+        background: #f1f4f3;
+        color: #849191;
+      }
+
+      .checks {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.65rem;
+      }
+
+      .check-card {
+        display: flex;
+        min-height: 3.2rem;
+        align-items: center;
+        gap: 0.7rem;
+        margin: 0;
+        border: 1px solid #dce7e6;
+        border-radius: 0.72rem;
+        background: #fbfdfc;
+        padding: 0.75rem;
+        color: #30494d;
+        font-size: 0.86rem;
+        font-weight: 560;
+        line-height: 1.35;
+      }
+
+      input[type="checkbox"] {
+        width: 1.15rem;
+        height: 1.15rem;
+        flex: 0 0 auto;
+        margin: 0;
+        accent-color: var(--green);
+      }
+
+      .amount-preview {
+        display: flex;
+        min-height: 2.9rem;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        border: 1px solid #cce5df;
+        border-radius: 0.7rem;
+        background: #eff8f5;
+        padding: 0.65rem 0.8rem;
+      }
+
+      .amount-preview span {
+        color: #52716e;
+        font-size: 0.79rem;
+        font-weight: 650;
+      }
+
+      .amount-preview output {
+        color: var(--green-dark);
+        font-size: 1rem;
+        font-weight: 800;
+      }
+
+      .form-footer {
+        display: grid;
+        gap: 0.9rem;
+        border-top: 1px solid #edf1f0;
+        background: #fbfcfc;
+        padding: 1.25rem;
+      }
+
+      .privacy-note {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.75rem;
+        line-height: 1.5;
+      }
+
+      .submit-button {
+        width: 100%;
+        min-height: 3.15rem;
+        border: 0;
+        border-radius: 0.75rem;
+        background: linear-gradient(135deg, #16877b, #0d6b62);
+        color: #fff;
+        cursor: pointer;
+        font-size: 0.97rem;
+        font-weight: 750;
+        box-shadow: 0 0.45rem 1.2rem #147d722e;
+        transition:
+          transform 120ms ease,
+          box-shadow 120ms ease,
+          opacity 120ms ease;
+      }
+
+      .submit-button:hover:not(:disabled) {
+        transform: translateY(-1px);
+        box-shadow: 0 0.6rem 1.4rem #147d7238;
+      }
+
+      .submit-button:focus-visible {
+        outline: 3px solid #e7a14b;
+        outline-offset: 3px;
+      }
+
+      .submit-button:disabled {
+        cursor: wait;
+        opacity: 0.7;
+      }
+
+      .status {
+        margin: 1rem 0 0;
+        border: 1px solid transparent;
+        border-radius: 0.7rem;
+        padding: 0.85rem 1rem;
+        font-size: 0.86rem;
+        line-height: 1.5;
+      }
+
+      .status[hidden] {
+        display: none;
+      }
+
+      .status--loading {
+        border-color: #cde3e0;
+        background: #eff8f6;
+        color: #285d57;
+      }
+
+      .status--success {
+        border-color: #b7dfd2;
+        background: #e9f7f0;
+        color: #176345;
+      }
+
+      .status--error {
+        border-color: #edc7c3;
+        background: #fff1ef;
+        color: var(--danger);
+      }
+
+      @media (min-width: 600px) {
+        body {
+          padding: 2rem 1.5rem 4rem;
+        }
+
+        .intro {
+          margin-bottom: 1.65rem;
+        }
+
+        .form-section {
+          padding: 1.6rem 1.8rem;
+        }
+
+        .fields {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 1.05rem 1rem;
+        }
+
+        .checks {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .form-footer {
+          grid-template-columns: minmax(0, 1fr) auto;
+          align-items: center;
+          padding: 1.4rem 1.8rem;
+        }
+
+        .submit-button {
+          width: auto;
+          min-width: 13rem;
+          padding: 0 1.25rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header class="topbar">
+        <div class="brand-mark" aria-hidden="true">L</div>
+        <div>
+          <p class="brand-name">Lipem Spa</p>
+          <p class="brand-caption">Administración de calefactores</p>
+        </div>
+      </header>
+
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">Módulo de terreno</p>
+        <h1 id="page-title">Registro de mantención</h1>
+        <p class="intro-copy">
+          Registra los datos del cliente, su equipo y el trabajo realizado.
+        </p>
+      </section>
+
+      <form class="form-card" id="maintenance-form">
+        <section class="form-section" aria-labelledby="customer-heading">
+          <div class="section-heading">
+            <span class="section-number" aria-hidden="true">01</span>
+            <div>
+              <h2 id="customer-heading">Datos del cliente</h2>
+              <p>Si el RUT ya está registrado, se reutilizará su cliente.</p>
+            </div>
+          </div>
+
+          <div class="fields">
+            <div class="field">
+              <label for="nombre">Nombre completo</label>
+              <input
+                id="nombre"
+                name="nombre"
+                type="text"
+                autocomplete="name"
+                maxlength="160"
+                placeholder="Ej: María González"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="rut">RUT</label>
+              <input
+                id="rut"
+                name="rut"
+                type="text"
+                autocomplete="off"
+                maxlength="20"
+                placeholder="Ej: 12.345.678-9"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="telefono">Teléfono</label>
+              <input
+                id="telefono"
+                name="telefono"
+                type="tel"
+                autocomplete="tel"
+                maxlength="40"
+                placeholder="+56 9 1234 5678"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="email">Correo electrónico <span class="optional">(opcional)</span></label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                maxlength="254"
+                placeholder="cliente@correo.cl"
+              />
+            </div>
+            <div class="field field--full">
+              <label for="direccion">Dirección del servicio</label>
+              <input
+                id="direccion"
+                name="direccion"
+                type="text"
+                autocomplete="street-address"
+                maxlength="240"
+                placeholder="Calle, número, comuna"
+                required
+              />
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section" aria-labelledby="equipment-heading">
+          <div class="section-heading">
+            <span class="section-number" aria-hidden="true">02</span>
+            <div>
+              <h2 id="equipment-heading">Equipo</h2>
+              <p>Identifica el calefactor asociado a este trabajo.</p>
+            </div>
+          </div>
+
+          <div class="fields">
+            <div class="field">
+              <label for="tipo_calefactor">Tipo de calefactor</label>
+              <select id="tipo_calefactor" name="tipo_calefactor" required>
+                <option value="">Selecciona una opción</option>
+                <option value="Leña">Leña</option>
+                <option value="Pellet">Pellet</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="modelo">Modelo</label>
+              <input
+                id="modelo"
+                name="modelo"
+                type="text"
+                maxlength="120"
+                placeholder="Ej: Eco 360"
+                required
+              />
+            </div>
+            <div class="field field--full">
+              <label for="numero_serie">Número de serie <span class="optional">(opcional)</span></label>
+              <input
+                id="numero_serie"
+                name="numero_serie"
+                type="text"
+                maxlength="120"
+                placeholder="Ingresa el número que aparece en el equipo"
+              />
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section" aria-labelledby="job-heading">
+          <div class="section-heading">
+            <span class="section-number" aria-hidden="true">03</span>
+            <div>
+              <h2 id="job-heading">Trabajo realizado</h2>
+              <p>Completa el origen, resultado, cobro y observaciones.</p>
+            </div>
+          </div>
+
+          <div class="fields">
+            <div class="field">
+              <label for="origen_trabajo">Origen del trabajo</label>
+              <select id="origen_trabajo" name="origen_trabajo" required>
+                <option value="">Selecciona una opción</option>
+                <option value="Particular">Particular</option>
+                <option value="Bosca">Bosca</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="tipo_trabajo">Tipo de trabajo</label>
+              <input
+                id="tipo_trabajo"
+                name="tipo_trabajo"
+                type="text"
+                maxlength="160"
+                placeholder="Ej: Mantención preventiva"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="fecha_servico">Fecha del servicio</label>
+              <input
+                id="fecha_servico"
+                name="fecha_servico"
+                type="datetime-local"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="monto_cobrado">Monto cobrado (CLP)</label>
+              <input
+                id="monto_cobrado"
+                name="monto_cobrado"
+                type="number"
+                min="0"
+                step="1"
+                inputmode="numeric"
+                placeholder="0"
+                required
+              />
+            </div>
+            <div class="field field--full">
+              <label class="check-card" for="exito">
+                <input id="exito" name="exito" type="checkbox" />
+                <span>El trabajo se completó con éxito</span>
+              </label>
+            </div>
+            <div class="field field--full">
+              <label for="observaciones">Observaciones <span class="optional">(opcional)</span></label>
+              <textarea
+                id="observaciones"
+                name="observaciones"
+                maxlength="3000"
+                placeholder="Describe el trabajo, repuestos o recomendaciones..."
+              ></textarea>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section" aria-labelledby="discount-heading">
+          <div class="section-heading">
+            <span class="section-number" aria-hidden="true">04</span>
+            <div>
+              <h2 id="discount-heading">Descuento y cierre</h2>
+              <p>El monto final se calcula automáticamente.</p>
+            </div>
+          </div>
+
+          <div class="fields">
+            <div class="field field--full">
+              <label class="check-card" for="aplica_descuento">
+                <input
+                  id="aplica_descuento"
+                  name="aplica_descuento"
+                  type="checkbox"
+                />
+                <span>Aplicar descuento</span>
+              </label>
+            </div>
+            <div class="field">
+              <label for="tipo_descuento">Tipo de descuento</label>
+              <input
+                id="tipo_descuento"
+                name="tipo_descuento"
+                type="text"
+                maxlength="120"
+                placeholder="Ej: Convenio"
+                disabled
+              />
+            </div>
+            <div class="field">
+              <label for="porcentaje_descuento">Descuento (%)</label>
+              <input
+                id="porcentaje_descuento"
+                name="porcentaje_descuento"
+                type="number"
+                min="0"
+                max="100"
+                step="0.01"
+                inputmode="decimal"
+                placeholder="0"
+                disabled
+              />
+            </div>
+            <div class="field field--full">
+              <span class="field-label">Monto final</span>
+              <div class="amount-preview">
+                <span>Total a cobrar</span>
+                <output id="monto_final_display" for="monto_cobrado porcentaje_descuento">$0</output>
+              </div>
+            </div>
+            <div class="field field--full">
+              <div class="checks">
+                <label class="check-card" for="induccion_cliente">
+                  <input
+                    id="induccion_cliente"
+                    name="induccion_cliente"
+                    type="checkbox"
+                  />
+                  <span>Se realizó inducción al cliente</span>
+                </label>
+                <label class="check-card" for="cliente_conforme">
+                  <input
+                    id="cliente_conforme"
+                    name="cliente_conforme"
+                    type="checkbox"
+                  />
+                  <span>Cliente conforme con el trabajo</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <footer class="form-footer">
+          <p class="privacy-note">
+            La conexión usa una clave publicable. La seguridad de los datos
+            debe estar configurada con políticas RLS en Supabase.
+          </p>
+          <button class="submit-button" id="submit-button" type="submit">
+            Guardar mantención
+          </button>
+        </footer>
+      </form>
+
+      <p class="status" id="form-status" role="status" aria-live="polite" hidden></p>
+    </main>
+
+    <script>
+      const SUPABASE_URL = "https://pbuxgzbnhojqjmrerjre.supabase.co";
+      const SUPABASE_PUBLISHABLE_KEY =
+        "sb_publishable__-Zj7sDMzdZWrhYpN9C2Rw_H2_moVsH";
+
+      const form = document.getElementById("maintenance-form");
+      const statusMessage = document.getElementById("form-status");
+      const submitButton = document.getElementById("submit-button");
+      const baseAmount = document.getElementById("monto_cobrado");
+      const hasDiscount = document.getElementById("aplica_descuento");
+      const discountType = document.getElementById("tipo_descuento");
+      const discountPercentage = document.getElementById(
+        "porcentaje_descuento",
+      );
+      const finalAmountDisplay = document.getElementById(
+        "monto_final_display",
+      );
+      const dateInput = document.getElementById("fecha_servico");
+      const currency = new Intl.NumberFormat("es-CL", {
+        style: "currency",
+        currency: "CLP",
+        maximumFractionDigits: 0,
+      });
+
+      function setStatus(message, kind) {
+        statusMessage.textContent = message;
+        statusMessage.className = `status status--${kind}`;
+        statusMessage.hidden = false;
+      }
+
+      function toLocalDateTimeValue(date) {
+        const localDate = new Date(
+          date.getTime() - date.getTimezoneOffset() * 60_000,
+        );
+        return localDate.toISOString().slice(0, 16);
+      }
+
+      function updateFinalAmount() {
+        const amount = Math.max(0, Number(baseAmount.value) || 0);
+        const percentage = hasDiscount.checked
+          ? Math.min(100, Math.max(0, Number(discountPercentage.value) || 0))
+          : 0;
+        const finalAmount = Math.round(amount * (1 - percentage / 100));
+        finalAmountDisplay.value = currency.format(finalAmount);
+        return finalAmount;
+      }
+
+      function syncDiscountFields() {
+        const enabled = hasDiscount.checked;
+        discountType.disabled = !enabled;
+        discountPercentage.disabled = !enabled;
+        discountType.required = enabled;
+        discountPercentage.required = enabled;
+
+        if (!enabled) {
+          discountType.value = "";
+          discountPercentage.value = "";
+        }
+
+        updateFinalAmount();
+      }
+
+      function getValue(name) {
+        return form.elements.namedItem(name).value.trim();
+      }
+
+      function setDefaultDate() {
+        dateInput.value = toLocalDateTimeValue(new Date());
+      }
+
+      const supabaseLibrary = window.supabase;
+      if (!supabaseLibrary || typeof supabaseLibrary.createClient !== "function") {
+        setStatus(
+          "No se pudo cargar Supabase. Revisa tu conexión a internet e inténtalo nuevamente.",
+          "error",
+        );
+        submitButton.disabled = true;
+      } else {
+        const supabase = supabaseLibrary.createClient(
+          SUPABASE_URL,
+          SUPABASE_PUBLISHABLE_KEY,
+        );
+
+        async function getOrCreateClient() {
+          const customer = {
+            nombre: getValue("nombre"),
+            rut: getValue("rut"),
+            telefono: getValue("telefono"),
+            email: getValue("email") || null,
+            direccion: getValue("direccion"),
+          };
+
+          const { data: existingClient, error: lookupError } = await supabase
+            .from("clientes")
+            .select("id")
+            .eq("rut", customer.rut)
+            .maybeSingle();
+
+          if (lookupError) {
+            throw new Error(`No se pudo buscar el cliente: ${lookupError.message}`);
+          }
+
+          if (existingClient) {
+            return { id: existingClient.id, created: false };
+          }
+
+          const { data: newClient, error: insertError } = await supabase
+            .from("clientes")
+            .insert(customer)
+            .select("id")
+            .single();
+
+          if (insertError) {
+            throw new Error(`No se pudo guardar el cliente: ${insertError.message}`);
+          }
+
+          return { id: newClient.id, created: true };
+        }
+
+        hasDiscount.addEventListener("change", syncDiscountFields);
+        baseAmount.addEventListener("input", updateFinalAmount);
+        discountPercentage.addEventListener("input", updateFinalAmount);
+
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          if (!form.reportValidity()) return;
+
+          submitButton.disabled = true;
+          submitButton.textContent = "Guardando...";
+          statusMessage.hidden = true;
+
+          let stage = "buscar o guardar el cliente";
+          let clientCreated = false;
+          let equipmentCreated = false;
+
+          try {
+            setStatus("Buscando cliente por RUT...", "loading");
+            const client = await getOrCreateClient();
+            clientCreated = client.created;
+
+            stage = "guardar el equipo";
+            setStatus("Guardando el equipo...", "loading");
+            const equipment = {
+              cliente_id: client.id,
+              tipo_calefactor: getValue("tipo_calefactor"),
+              modelo: getValue("modelo"),
+              numero_serie: getValue("numero_serie") || null,
+            };
+            const { data: savedEquipment, error: equipmentError } = await supabase
+              .from("equipos")
+              .insert(equipment)
+              .select("id")
+              .single();
+
+            if (equipmentError) {
+              throw new Error(equipmentError.message);
+            }
+            equipmentCreated = true;
+
+            stage = "guardar la mantención";
+            setStatus("Guardando la mantención...", "loading");
+            const serviceDate = new Date(dateInput.value);
+            if (Number.isNaN(serviceDate.getTime())) {
+              throw new Error("La fecha del servicio no es válida.");
+            }
+
+            const discountApplied = hasDiscount.checked;
+            const maintenance = {
+              equipo_id: savedEquipment.id,
+              origen_trabajo: getValue("origen_trabajo"),
+              tipo_trabajo: getValue("tipo_trabajo"),
+              exito: form.elements.namedItem("exito").checked,
+              observaciones: getValue("observaciones") || null,
+              monto_cobrado: Number(baseAmount.value),
+              aplica_descuento: discountApplied,
+              tipo_descuento: discountApplied ? getValue("tipo_descuento") : null,
+              porcentaje_descuento: discountApplied
+                ? Number(discountPercentage.value)
+                : 0,
+              monto_final: updateFinalAmount(),
+              induccion_cliente: form.elements.namedItem("induccion_cliente")
+                .checked,
+              cliente_conforme: form.elements.namedItem("cliente_conforme")
+                .checked,
+              fecha_servico: serviceDate.toISOString(),
+            };
+
+            const { error: maintenanceError } = await supabase
+              .from("mantenciones")
+              .insert(maintenance);
+
+            if (maintenanceError) {
+              throw new Error(maintenanceError.message);
+            }
+
+            setStatus("Mantención registrada correctamente.", "success");
+            form.reset();
+            syncDiscountFields();
+            setDefaultDate();
+          } catch (error) {
+            const detail =
+              error instanceof Error ? error.message : "Error desconocido.";
+            const partialSave =
+              equipmentCreated
+                ? " El cliente y el equipo ya se guardaron; revisa esos registros antes de reintentar."
+                : clientCreated
+                  ? " El cliente se creó correctamente; puedes volver a intentarlo y se reutilizará por RUT."
+                  : "";
+
+            setStatus(
+              `No se pudo ${stage}: ${detail}${partialSave}`,
+              "error",
+            );
+          } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = "Guardar mantención";
+          }
+        });
+
+        syncDiscountFields();
+        setDefaultDate();
+      }
+    </script>
+  </body>
+</html>
