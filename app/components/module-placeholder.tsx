@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 type ModulePlaceholderProps = {
   section: string;
@@ -39,9 +40,16 @@ export function ModulePlaceholder({
     <main className="page internal-page">
       <header className="topbar internal-topbar">
         <div className="brand-block">
-          <div className="brand-mark" aria-hidden="true">
-            L
-          </div>
+          <span className="brand-logo-frame">
+            <Image
+              className="brand-logo"
+              src="/logo-lipenm.png"
+              alt=""
+              width={500}
+              height={500}
+              priority
+            />
+          </span>
           <div>
             <p className="brand-name">Lipenm SpA</p>
             <p className="brand-caption">Administración de calefactores</p>

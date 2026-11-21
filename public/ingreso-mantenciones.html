@@ -12,13 +12,13 @@
         font-family:
           Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
           "Segoe UI", sans-serif;
-        color: #183137;
-        background: #edf3f3;
+        color: #192f38;
+        background: #f1f5f6;
         font-synthesis: none;
         text-rendering: optimizeLegibility;
-        --ink: #183137;
-        --muted: #64787c;
-        --line: #dce7e6;
+        --ink: #192f38;
+        --muted: #667a80;
+        --line: #dce6e8;
         --green: #147d72;
         --green-dark: #0c625a;
         --soft-green: #e8f5f2;
@@ -36,8 +36,8 @@
         margin: 0;
         padding: 1.25rem 1rem 3rem;
         background:
-          radial-gradient(ellipse at 12% 0%, #d8ece8 0, transparent 38rem),
-          #edf3f3;
+          radial-gradient(ellipse at 12% 0%, #deeeeb 0, transparent 40rem),
+          #f1f5f6;
       }
 
       button,
@@ -55,26 +55,40 @@
       .topbar {
         display: flex;
         align-items: center;
-        gap: 0.8rem;
-        margin: 0.25rem 0 1.5rem;
+        gap: 1rem;
+        margin: 0 0 1.5rem;
+        border: 1px solid #294650;
+        border-radius: 1rem;
+        background: linear-gradient(120deg, #18343e, #23434c);
+        padding: 0.75rem 1rem;
+        box-shadow: 0 0.8rem 2rem #18343e1c;
       }
 
-      .brand-mark {
+      .brand-logo-frame {
         display: grid;
-        width: 2.8rem;
-        height: 2.8rem;
+        width: 4rem;
+        height: 4rem;
         flex: 0 0 auto;
         place-items: center;
-        border-radius: 0.9rem;
-        background: var(--green);
-        color: #fff;
-        font-size: 1.2rem;
-        font-weight: 800;
-        box-shadow: 0 0.4rem 1rem #147d7226;
+        overflow: hidden;
+        border: 1px solid #ffffffb8;
+        border-radius: 0.8rem;
+        background: #fff;
+        padding: 0.2rem;
+        box-shadow: 0 0.35rem 1rem #071c2226;
+      }
+
+      .brand-logo {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transform: scale(1.35);
       }
 
       .brand-name {
         margin: 0;
+        color: #fff;
         font-size: 0.95rem;
         font-weight: 750;
         letter-spacing: 0.02em;
@@ -82,7 +96,7 @@
 
       .brand-caption {
         margin: 0.15rem 0 0;
-        color: var(--muted);
+        color: #c3d4d5;
         font-size: 0.77rem;
       }
 
@@ -93,10 +107,10 @@
         justify-content: center;
         gap: 0.4rem;
         margin-left: auto;
-        border: 1px solid #cfe0de;
+        border: 1px solid #ffffff48;
         border-radius: 0.75rem;
-        background: #fff;
-        color: var(--green-dark);
+        background: #ffffff0d;
+        color: #fff;
         padding: 0.55rem 0.85rem;
         font-size: 0.84rem;
         font-weight: 700;
@@ -109,8 +123,8 @@
 
       .back-link:hover {
         transform: translateY(-1px);
-        border-color: #9dc9c2;
-        background: #f3faf8;
+        border-color: #ffffff8a;
+        background: #ffffff1a;
       }
 
       .back-link:focus-visible {
@@ -149,10 +163,10 @@
 
       .form-card {
         overflow: hidden;
-        border: 1px solid #dfe9e8;
+        border: 1px solid #dce6e8;
         border-radius: 1.2rem;
         background: #fff;
-        box-shadow: 0 1.2rem 3.5rem #20484b12;
+        box-shadow: 0 1.2rem 3.5rem #18343e12;
       }
 
       .form-section {
@@ -285,6 +299,15 @@
         font-size: 0.86rem;
         font-weight: 560;
         line-height: 1.35;
+        transition:
+          border-color 140ms ease,
+          background 140ms ease;
+      }
+
+      .check-card:hover,
+      .check-card:focus-within {
+        border-color: #a9cec7;
+        background: #f1f8f6;
       }
 
       input[type="checkbox"] {
@@ -305,6 +328,7 @@
         border-radius: 0.7rem;
         background: #eff8f5;
         padding: 0.65rem 0.8rem;
+        box-shadow: inset 0 1px 2px #18343e08;
       }
 
       .amount-preview span {
@@ -431,12 +455,26 @@
           padding: 0 1.25rem;
         }
       }
+
+      @media (max-width: 599px) {
+        .topbar {
+          flex-wrap: wrap;
+        }
+      }
     </style>
   </head>
   <body>
     <main class="page">
       <header class="topbar">
-        <div class="brand-mark" aria-hidden="true">L</div>
+        <span class="brand-logo-frame">
+          <img
+            class="brand-logo"
+            src="/logo-lipenm.png"
+            alt=""
+            width="500"
+            height="500"
+          />
+        </span>
         <div>
           <p class="brand-name">Lipem Spa</p>
         </div>

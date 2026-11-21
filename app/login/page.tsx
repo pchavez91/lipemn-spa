@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import Image from "next/image";
 import { LoginForm } from "./login-form";
 import { createClient } from "@/utils/supabase/server";
 
@@ -14,9 +15,16 @@ export default async function LoginPage() {
   return (
     <main className="page">
       <header className="topbar">
-        <div className="brand-mark" aria-hidden="true">
-          L
-        </div>
+        <span className="brand-logo-frame">
+          <Image
+            className="brand-logo"
+            src="/logo-lipenm.png"
+            alt=""
+            width={500}
+            height={500}
+            priority
+          />
+        </span>
         <div>
           <p className="brand-name">Lipenm SpA</p>
         </div>
