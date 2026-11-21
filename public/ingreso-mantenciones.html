@@ -86,6 +86,38 @@
         font-size: 0.77rem;
       }
 
+      .back-link {
+        display: inline-flex;
+        min-height: 2.7rem;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        margin-left: auto;
+        border: 1px solid #cfe0de;
+        border-radius: 0.75rem;
+        background: #fff;
+        color: var(--green-dark);
+        padding: 0.55rem 0.85rem;
+        font-size: 0.84rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition:
+          border-color 140ms ease,
+          background 140ms ease,
+          transform 140ms ease;
+      }
+
+      .back-link:hover {
+        transform: translateY(-1px);
+        border-color: #9dc9c2;
+        background: #f3faf8;
+      }
+
+      .back-link:focus-visible {
+        outline: 3px solid var(--orange);
+        outline-offset: 3px;
+      }
+
       .intro {
         margin: 0 0 1.25rem;
       }
@@ -408,6 +440,9 @@
         <div>
           <p class="brand-name">Lipem Spa</p>
         </div>
+        <a class="back-link" href="/inicio">
+          <span aria-hidden="true">←</span> Volver al Inicio
+        </a>
       </header>
 
       <section class="intro" aria-labelledby="page-title">
