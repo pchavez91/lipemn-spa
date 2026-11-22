@@ -1,5 +1,5 @@
-import { ModulePlaceholder } from "@/app/components/module-placeholder";
+import { OperationalListing } from "@/app/components/operational-listing";
 
 export default function GastosPage() {
-  return <ModulePlaceholder section="Módulo financiero" icon="receipt" />;
+  return <OperationalListing module="gastos" />;
 }

@@ -66,18 +66,26 @@ export default async function InicioPage() {
       supabase
         .from("mantenciones")
         .select("fecha_servico,monto_final")
+        .eq("oculto", false)
         .gte("fecha_servico", start)
         .lt("fecha_servico", end),
-      supabase.from("gastos").select("fecha,monto").gte("fecha", start).lt("fecha", end),
       supabase
-        .from("retiros")
+        .from("gastos_empresa")
         .select("fecha,monto")
+        .eq("oculto", false)
+        .gte("fecha", start)
+        .lt("fecha", end),
+      supabase
+        .from("sueldos_retiros")
+        .select("fecha,monto")
+        .eq("oculto", false)
         .gte("fecha", start)
         .lt("fecha", end),
       supabase
         .from("herramientas")
         .select("id", { count: "exact", head: true })
-        .eq("estado", "En terreno"),
+        .eq("estado", "en_terreno")
+        .eq("oculto", false),
     ]);
 
   const months: MonthlyFinance[] = Array.from({ length: 12 }, (_, index) => {
@@ -160,7 +168,7 @@ export default async function InicioPage() {
           <Link className="nav-link nav-link--active" href="/inicio">
             Inicio
           </Link>
-          <Link className="nav-link" href="/ingreso-mantenciones.html">
+          <Link className="nav-link" href="/mantenciones">
             Mantenciones
           </Link>
           <Link className="nav-link" href="/gastos">
@@ -171,6 +179,9 @@ export default async function InicioPage() {
           </Link>
           <Link className="nav-link" href="/herramientas">
             Herramientas
+          </Link>
+          <Link className="nav-link" href="/caja">
+            Caja
           </Link>
         </nav>
         <form action={signOut}>
@@ -206,8 +217,8 @@ export default async function InicioPage() {
             ))}
           </ul>
           <span>
-            Revisa los nombres y columnas de las tablas de gastos, retiros y
-            herramientas en Supabase.
+            Revisa las columnas y políticas de gastos, sueldos y retiros,
+            mantenciones y herramientas en Supabase.
           </span>
         </div>
       ) : null}
@@ -261,8 +272,8 @@ export default async function InicioPage() {
             </div>
           </header>
           <div className="panel-body quick-links">
-            <Link className="quick-link" href="/ingreso-mantenciones.html">
-              Registrar mantención <span aria-hidden="true">→</span>
+            <Link className="quick-link" href="/mantenciones">
+              Ver mantenciones <span aria-hidden="true">→</span>
             </Link>
             <Link className="quick-link" href="/gastos">
               Registrar gasto <span aria-hidden="true">→</span>
@@ -271,7 +282,10 @@ export default async function InicioPage() {
               Registrar sueldo o retiro <span aria-hidden="true">→</span>
             </Link>
             <Link className="quick-link" href="/herramientas">
-              Controlar herramientas <span aria-hidden="true">→</span>
+              Ver herramientas <span aria-hidden="true">→</span>
+            </Link>
+            <Link className="quick-link" href="/caja">
+              Caja y movimientos <span aria-hidden="true">→</span>
             </Link>
           </div>
         </section>

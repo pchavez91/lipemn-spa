@@ -1,5 +1,5 @@
-import { ModulePlaceholder } from "@/app/components/module-placeholder";
+import { OperationalListing } from "@/app/components/operational-listing";
 
 export default function HerramientasPage() {
-  return <ModulePlaceholder section="Módulo de terreno" icon="tools" />;
+  return <OperationalListing module="herramientas" />;
 }
