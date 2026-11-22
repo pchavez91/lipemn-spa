@@ -3,12 +3,13 @@ import { redirect } from "next/navigation";
 import Image from "next/image";
 import { LoginForm } from "./login-form";
 import { createClient } from "@/utils/supabase/server";
+import { getAuthClaims } from "@/utils/supabase/auth";
 
 export default async function LoginPage() {
   const supabase = createClient(await cookies());
-  const { data } = await supabase.auth.getClaims();
+  const { claims } = await getAuthClaims(supabase);
 
-  if (data?.claims?.sub) {
+  if (claims?.sub) {
     redirect("/inicio");
   }
 

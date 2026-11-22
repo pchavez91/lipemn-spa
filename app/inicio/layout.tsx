@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
+import { getAuthClaims } from "@/utils/supabase/auth";
 
 export default async function InicioLayout({
   children,
@@ -8,9 +9,9 @@ export default async function InicioLayout({
   children: React.ReactNode;
 }>) {
   const supabase = createClient(await cookies());
-  const { data } = await supabase.auth.getClaims();
+  const { claims } = await getAuthClaims(supabase);
 
-  if (!data?.claims?.sub) {
+  if (!claims?.sub) {
     redirect("/login");
   }
 
