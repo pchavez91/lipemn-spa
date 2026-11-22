@@ -51,6 +51,25 @@ export const moduleDescriptions: Record<OperationalModule, string> = {
   caja: "Cuentas, saldos y movimientos de caja.",
 };
 
+export const maintenanceDateColumns = [
+  "fecha_servico",
+  "fecha_servicio",
+  "fecha",
+  "creado_en",
+  "created_at",
+] as const;
+
+export function isMissingMaintenanceDateColumn(error: {
+  code?: string;
+  message: string;
+}) {
+  return (
+    error.code === "42703" ||
+    error.code === "PGRST204" ||
+    /column .+ does not exist/i.test(error.message)
+  );
+}
+
 const moduleTables: Record<Exclude<OperationalModule, "caja">, string> = {
   mantenciones: "mantenciones",
   gastos: "gastos_empresa",

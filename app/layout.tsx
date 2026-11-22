@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Lipem SpA | Administración",
-  description: "Administración financiera y operativa de Lipem SpA",
+  title: "Lipenm SpA | Administración",
+  description: "Administración financiera y operativa de Lipenm SpA",
 };
 
 export default function RootLayout({

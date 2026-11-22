@@ -1,9 +1,12 @@
 import Link from "next/link";
-import Image from "next/image";
 import { cookies } from "next/headers";
 import { DashboardChart, type MonthlyFinance } from "./dashboard-chart";
 import { createClient } from "@/utils/supabase/server";
-import { signOut } from "@/app/login/actions";
+import { AppNavigation } from "@/app/components/app-navigation";
+import {
+  isMissingMaintenanceDateColumn,
+  maintenanceDateColumns,
+} from "@/app/lib/operational-modules";
 
 const CLP = new Intl.NumberFormat("es-CL", {
   style: "currency",
@@ -54,6 +57,46 @@ function numericAmount(value: unknown) {
   return Number.isFinite(amount) ? amount : 0;
 }
 
+async function loadMaintenanceIncome(
+  supabase: ReturnType<typeof createClient>,
+  start: string,
+  end: string,
+) {
+  let lastMissingColumnError: { code: string; message: string } | null = null;
+
+  for (const dateColumn of maintenanceDateColumns) {
+    const { data, error } = await supabase
+      .from("mantenciones")
+      .select("*")
+      .eq("oculto", false)
+      .gte(dateColumn, start)
+      .lt(dateColumn, end);
+
+    if (!error) {
+      return {
+        data: (data ?? []).map((record) => ({
+          serviceDate: String(record[dateColumn]),
+          amount: record.monto_final,
+        })),
+        error: null,
+      };
+    }
+
+    if (!isMissingMaintenanceDateColumn(error)) {
+      return { data: null, error };
+    }
+    lastMissingColumnError = error;
+  }
+
+  return {
+    data: null,
+    error: lastMissingColumnError ?? {
+      code: "DATE_COLUMN_NOT_FOUND",
+      message: "No se encontró una columna de fecha compatible en mantenciones.",
+    },
+  };
+}
+
 export default async function InicioPage() {
   const supabase = createClient(await cookies());
   const now = new Date();
@@ -63,12 +106,7 @@ export default async function InicioPage() {
 
   const [incomeResult, expenseResult, withdrawalResult, toolResult] =
     await Promise.all([
-      supabase
-        .from("mantenciones")
-        .select("fecha_servico,monto_final")
-        .eq("oculto", false)
-        .gte("fecha_servico", start)
-        .lt("fecha_servico", end),
+      loadMaintenanceIncome(supabase, start, end),
       supabase
         .from("gastos_empresa")
         .select("fecha,monto")
@@ -103,9 +141,9 @@ export default async function InicioPage() {
 
   if (!incomeResult.error) {
     for (const record of incomeResult.data ?? []) {
-      const monthData = monthByKey.get(getChileMonthKey(record.fecha_servico));
+      const monthData = monthByKey.get(getChileMonthKey(record.serviceDate));
       if (monthData) {
-        monthData.ingresos += numericAmount(record.monto_final);
+        monthData.ingresos += numericAmount(record.amount);
       }
     }
   }
@@ -148,48 +186,7 @@ export default async function InicioPage() {
 
   return (
     <main className="page dashboard-page">
-      <header className="topbar dashboard-topbar">
-        <div className="brand-block">
-          <span className="brand-logo-frame">
-            <Image
-              className="brand-logo"
-              src="/logo-lipenm.png"
-              alt=""
-              width={500}
-              height={500}
-              priority
-            />
-          </span>
-          <div>
-            <p className="brand-name">Lipenm SpA</p>
-          </div>
-        </div>
-        <nav className="dashboard-nav" aria-label="Navegación principal">
-          <Link className="nav-link nav-link--active" href="/inicio">
-            Inicio
-          </Link>
-          <Link className="nav-link" href="/mantenciones">
-            Mantenciones
-          </Link>
-          <Link className="nav-link" href="/gastos">
-            Gastos
-          </Link>
-          <Link className="nav-link" href="/sueldo">
-            Sueldo y retiros
-          </Link>
-          <Link className="nav-link" href="/herramientas">
-            Herramientas
-          </Link>
-          <Link className="nav-link" href="/caja">
-            Caja
-          </Link>
-        </nav>
-        <form action={signOut}>
-          <button className="submit-button logout-button" type="submit">
-            Cerrar sesión
-          </button>
-        </form>
-      </header>
+      <AppNavigation />
 
       <div className="dashboard-heading">
         <section className="intro" aria-labelledby="page-title">

@@ -1,5 +1,4 @@
-import Link from "next/link";
-import Image from "next/image";
+import { AppNavigation } from "@/app/components/app-navigation";
 
 type ModulePlaceholderProps = {
   section: string;
@@ -38,27 +37,7 @@ export function ModulePlaceholder({
 }: ModulePlaceholderProps) {
   return (
     <main className="page internal-page">
-      <header className="topbar internal-topbar">
-        <div className="brand-block">
-          <span className="brand-logo-frame">
-            <Image
-              className="brand-logo"
-              src="/logo-lipenm.png"
-              alt=""
-              width={500}
-              height={500}
-              priority
-            />
-          </span>
-          <div>
-            <p className="brand-name">Lipenm SpA</p>
-            <p className="brand-caption">Administración de calefactores</p>
-          </div>
-        </div>
-        <Link className="back-link" href="/inicio">
-          <span aria-hidden="true">←</span> Volver al Inicio
-        </Link>
-      </header>
+      <AppNavigation caption="Administración de calefactores" />
 
       <section className="construction-panel" aria-labelledby="construction-title">
         <div className="construction-icon">

@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useMemo, useState } from "react";
+import { AppNavigation } from "@/app/components/app-navigation";
 import {
   getTableColumns,
   moduleDescriptions,
@@ -85,7 +85,11 @@ function formatCell(key: string, value: unknown) {
 
 function getRecordTimestamp(record: OperationalRecord) {
   const value =
-    record.creado_en ?? record.created_at ?? record.fecha_servico ?? record.fecha;
+    record.creado_en ??
+    record.created_at ??
+    record.fecha_servico ??
+    record.fecha_servicio ??
+    record.fecha;
   if (typeof value !== "string" && typeof value !== "number") {
     return Number.NaN;
   }
@@ -106,54 +110,113 @@ function RecordsTable({
   onSelect: (id: string) => void;
 }) {
   const columns = getTableColumns(module, entity);
+  const primaryColumn = columns[0];
 
   return (
-    <div className="table-scroll">
-      <table className="records-table">
-        <thead>
-          <tr>
-            <th scope="col">Seleccionar</th>
-            {columns.map((column) => (
-              <th scope="col" key={column.key}>
-                {column.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {records.length === 0 ? (
+    <>
+      <div className="table-scroll records-desktop">
+        <table className="records-table">
+          <thead>
             <tr>
-              <td className="table-empty" colSpan={columns.length + 1}>
-                No hay registros para mostrar.
-              </td>
+              <th scope="col">Seleccionar</th>
+              {columns.map((column) => (
+                <th scope="col" key={column.key}>
+                  {column.label}
+                </th>
+              ))}
             </tr>
-          ) : (
-            records.map((record) => (
-              <tr
-                className={selectedId === record.id ? "record-row--selected" : ""}
-                key={record.id}
-              >
-                <td>
+          </thead>
+          <tbody>
+            {records.length === 0 ? (
+              <tr>
+                <td className="table-empty" colSpan={columns.length + 1}>
+                  No hay registros para mostrar.
+                </td>
+              </tr>
+            ) : (
+              records.map((record) => (
+                <tr
+                  className={selectedId === record.id ? "record-row--selected" : ""}
+                  key={record.id}
+                >
+                  <td>
+                    <input
+                      aria-label={`Seleccionar registro ${record.id}`}
+                      checked={selectedId === record.id}
+                      name="selected-record-desktop"
+                      onChange={() => onSelect(record.id)}
+                      type="radio"
+                      value={record.id}
+                    />
+                  </td>
+                  {columns.map((column) => (
+                    <td key={column.key}>
+                      {formatCell(column.key, getPathValue(record, column.key))}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+      <div aria-label="Registros adaptados para celular" className="records-mobile">
+        {records.length === 0 ? (
+          <p className="records-mobile-empty">No hay registros para mostrar.</p>
+        ) : (
+          records.map((record) => (
+            <article
+              className={
+                selectedId === record.id
+                  ? "record-card record-card--selected"
+                  : "record-card"
+              }
+              key={record.id}
+            >
+              <div className="record-card-heading">
+                <div className="record-card-title">
+                  <p>{primaryColumn?.label ?? "Registro"}</p>
+                  <h2>
+                    {primaryColumn
+                      ? formatCell(
+                          primaryColumn.key,
+                          getPathValue(record, primaryColumn.key),
+                        )
+                      : record.id}
+                  </h2>
+                </div>
+                <label className="record-card-select">
                   <input
                     aria-label={`Seleccionar registro ${record.id}`}
                     checked={selectedId === record.id}
-                    name="selected-record"
+                    name="selected-record-mobile"
                     onChange={() => onSelect(record.id)}
                     type="radio"
                     value={record.id}
                   />
-                </td>
-                {columns.map((column) => (
-                  <td key={column.key}>
-                    {formatCell(column.key, getPathValue(record, column.key))}
-                  </td>
-                ))}
-              </tr>
-            ))
-          )}
-        </tbody>
-      </table>
-    </div>
+                  <span>Seleccionar</span>
+                </label>
+              </div>
+              {columns.length > 1 ? (
+                <dl className="record-card-fields">
+                  {columns.slice(1).map((column) => (
+                    <div className="record-card-field" key={column.key}>
+                      <dt>{column.label}</dt>
+                      <dd>
+                        {formatCell(
+                          column.key,
+                          getPathValue(record, column.key),
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+            </article>
+          ))
+        )}
+      </div>
+    </>
   );
 }
 
@@ -219,27 +282,7 @@ export function OperationalRecordBrowser({
 
   return (
     <main className="page dashboard-page">
-      <header className="topbar internal-topbar">
-        <div className="brand-block">
-          <span className="brand-logo-frame">
-            <Image
-              className="brand-logo"
-              src="/logo-lipenm.png"
-              alt=""
-              width={500}
-              height={500}
-              priority
-            />
-          </span>
-          <div>
-            <p className="brand-name">Lipenm SpA</p>
-            <p className="brand-caption">{moduleLabels[module]}</p>
-          </div>
-        </div>
-        <Link className="back-link" href="/inicio">
-          <span aria-hidden="true">←</span> Volver al Inicio
-        </Link>
-      </header>
+      <AppNavigation caption={moduleLabels[module]} />
 
       <section className="intro" aria-labelledby="module-title">
         <p className="eyebrow">Administración</p>
@@ -316,6 +359,11 @@ export function OperationalRecordBrowser({
             Eliminar
           </button>
         </div>
+
+        <p className="mobile-table-notice">
+          En pantallas de celular los registros se muestran adaptados para
+          facilitar su lectura.
+        </p>
 
         <RecordsTable
           records={currentRecords}

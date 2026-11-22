@@ -39,7 +39,7 @@ export function LoginForm() {
       </section>
       <footer className="form-footer">
         <p className="privacy-note">
-          Acceso privado para el equipo de Lipem SpA.
+          Acceso privado para el equipo de Lipenm SpA.
         </p>
         <button className="submit-button" type="submit" disabled={pending}>
           {pending ? "Ingresando..." : "Iniciar sesión"}
