@@ -6,6 +6,7 @@ import { useRef } from "react";
 import { signOut } from "@/app/login/actions";
 
 const navigationLinks = [
+  { href: "/inicio", label: "Inicio" },
   { href: "/mantenciones", label: "Mantenciones" },
   { href: "/gastos", label: "Gastos" },
   { href: "/sueldo", label: "Sueldo y retiros" },

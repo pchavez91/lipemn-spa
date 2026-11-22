@@ -13,7 +13,7 @@ export default async function LoginPage() {
   }
 
   return (
-    <main className="page">
+    <main className="page login-page">
       <header className="topbar">
         <span className="brand-logo-frame">
           <Image
@@ -35,7 +35,6 @@ export default async function LoginPage() {
         <h1 id="page-title">Iniciar sesión</h1>
         <p className="intro-copy">
           Ingresa con tus credenciales para administrar la operación de Lipenm
-          SpA.
           SpA.
         </p>
       </section>
