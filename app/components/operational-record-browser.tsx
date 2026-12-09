@@ -2,8 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useEffect, useMemo, useState } from "react";
 import { AppNavigation } from "@/app/components/app-navigation";
+import { MaintenancePhotoGallery } from "@/app/components/maintenance-photo-gallery";
+import { getMaintenancePhotos } from "@/app/lib/maintenance-photo-actions";
+import type { MaintenancePhotoView } from "@/app/lib/maintenance-photo-types";
 import {
   getTableColumns,
   moduleDescriptions,
@@ -239,6 +242,9 @@ export function OperationalRecordBrowser({
   const [entity, setEntity] = useState<CashEntity>(initialCashEntity);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [maintenancePhotos, setMaintenancePhotos] = useState<MaintenancePhotoView[]>([]);
+  const [photosLoading, setPhotosLoading] = useState(false);
+  const [photosError, setPhotosError] = useState("");
   const currentEntity = module === "caja" ? entity : null;
   const currentRecords =
     module === "caja"
@@ -248,6 +254,8 @@ export function OperationalRecordBrowser({
       : records;
   const selectedRecord =
     currentRecords.find((record) => record.id === selectedId) ?? null;
+  const selectedMaintenanceId =
+    module === "mantenciones" ? selectedRecord?.id ?? null : null;
   const selectedRecordIsOld = selectedRecord
     ? !Number.isFinite(getRecordTimestamp(selectedRecord)) ||
       Date.now() - getRecordTimestamp(selectedRecord) >=
@@ -265,6 +273,45 @@ export function OperationalRecordBrowser({
     module === "caja"
       ? `/${module}/agregar?tipo=${entity}`
       : `/${module}/agregar`;
+
+  useEffect(() => {
+    if (!selectedMaintenanceId) {
+      setMaintenancePhotos([]);
+      setPhotosError("");
+      setPhotosLoading(false);
+      return;
+    }
+
+    let active = true;
+    setPhotosLoading(true);
+    setPhotosError("");
+    getMaintenancePhotos(selectedMaintenanceId)
+      .then((result) => {
+        if (!active) {
+          return;
+        }
+        setMaintenancePhotos(result.photos);
+        setPhotosError(result.error ?? "");
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setPhotosError(
+            error instanceof Error
+              ? error.message
+              : "No se pudieron cargar las fotografías de la mantención.",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setPhotosLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [selectedMaintenanceId]);
 
   function changeEntity(nextEntity: CashEntity) {
     setEntity(nextEntity);
@@ -376,6 +423,26 @@ export function OperationalRecordBrowser({
           }}
         />
       </section>
+
+      {selectedMaintenanceId ? (
+        <section className="panel maintenance-photo-browser" aria-labelledby="selected-photos-heading">
+          <header className="panel-heading">
+            <div>
+              <h2 id="selected-photos-heading">Fotografías de la mantención</h2>
+              <p>Selecciona otra mantención para consultar sus imágenes.</p>
+            </div>
+          </header>
+          <div className="panel-body">
+            {photosLoading ? (
+              <p className="photo-status" role="status">Cargando fotografías…</p>
+            ) : photosError ? (
+              <p className="data-warning" role="alert">{photosError}</p>
+            ) : (
+              <MaintenancePhotoGallery photos={maintenancePhotos} />
+            )}
+          </div>
+        </section>
+      ) : null}
 
       {confirmingDelete && selectedRecord ? (
         <form className="delete-confirmation" action={deleteFormAction}>

@@ -2,11 +2,18 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useActionState, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   saveMaintenanceRecord,
   type OperationalActionState,
 } from "@/app/lib/operational-actions";
+import { MaintenancePhotoGallery } from "@/app/components/maintenance-photo-gallery";
+import {
+  type MaintenancePhotoView,
+  type PreparedMaintenancePhoto,
+} from "@/app/lib/maintenance-photo-types";
+import { createClient } from "@/utils/supabase/client";
 
 export type MaintenanceFormValues = {
   nombre: string;
@@ -57,15 +64,22 @@ function inputDateTimeValue(value: string) {
 export function MaintenanceForm({
   recordId = null,
   initialValues,
+  initialPhotos = [],
 }: {
   recordId?: string | null;
   initialValues?: MaintenanceFormValues;
+  initialPhotos?: MaintenancePhotoView[];
 }) {
+  const router = useRouter();
   const editing = recordId !== null;
-  const [state, formAction, pending] = useActionState(
-    saveMaintenanceRecord.bind(null, recordId),
-    EMPTY_ACTION_STATE,
-  );
+  const [state, setState] = useState<OperationalActionState>(EMPTY_ACTION_STATE);
+  const [isSaving, setIsSaving] = useState(false);
+  const [savedMaintenanceId, setSavedMaintenanceId] = useState<string | null>(null);
+  const [pendingPhotos, setPendingPhotos] = useState<PreparedMaintenancePhoto[]>([]);
+  const [savedPhotos, setSavedPhotos] = useState(initialPhotos);
+  const [uploadedPhotoCount, setUploadedPhotoCount] = useState(0);
+  const [uploadPhotoTotal, setUploadPhotoTotal] = useState(0);
+  const pending = isSaving || savedMaintenanceId !== null;
   const [dateValue, setDateValue] = useState("");
   const [discountEnabled, setDiscountEnabled] = useState(
     initialValues?.aplica_descuento ?? false,
@@ -91,8 +105,158 @@ export function MaintenanceForm({
     }
   }, [editing, initialValues?.fecha_servico]);
 
+  async function uploadSelectedPhotos(
+    maintenanceId: string,
+    photosToUpload: PreparedMaintenancePhoto[],
+  ) {
+    const supabase = createClient();
+    const dateFolder = new Date().toISOString().slice(0, 7);
+    setUploadedPhotoCount(0);
+    setUploadPhotoTotal(photosToUpload.length);
+
+    for (const [index, photo] of photosToUpload.entries()) {
+      const extension =
+        photo.file.type === "image/webp"
+          ? "webp"
+          : photo.file.type === "image/png"
+            ? "png"
+            : "jpg";
+      const storagePath = `${maintenanceId}/${dateFolder}/${crypto.randomUUID()}.${extension}`;
+      const { error: uploadError } = await supabase.storage
+        .from("mantenciones-fotos")
+        .upload(storagePath, photo.file, {
+          cacheControl: "300",
+          contentType: photo.file.type,
+          upsert: false,
+        });
+
+      if (uploadError) {
+        return `No se pudo subir «${photo.file.name}»: ${uploadError.message}`;
+      }
+
+      const { data: savedPhoto, error: insertError } = await supabase
+        .from("mantencion_fotos")
+        .insert({
+          mantencion_id: maintenanceId,
+          storage_path: storagePath,
+          original_name: photo.file.name.slice(0, 255),
+          mime_type: photo.file.type,
+          size_bytes: photo.file.size,
+        })
+        .select("id, original_name, size_bytes, creado_en")
+        .single();
+
+      if (insertError) {
+        const { error: cleanupError } = await supabase.storage
+          .from("mantenciones-fotos")
+          .remove([storagePath]);
+        return cleanupError
+          ? `La foto no se pudo vincular (${insertError.message}) y tampoco se pudo limpiar el archivo temporal (${cleanupError.message}).`
+          : `No se pudo guardar la referencia de «${photo.file.name}»: ${insertError.message}`;
+      }
+
+      const { data: signedPhoto } = await supabase.storage
+        .from("mantenciones-fotos")
+        .createSignedUrl(storagePath, 3600);
+      setSavedPhotos((current) => [
+        ...current,
+        {
+          id: savedPhoto.id,
+          originalName: savedPhoto.original_name,
+          sizeBytes: Number(savedPhoto.size_bytes),
+          createdAt: savedPhoto.creado_en,
+          signedUrl: signedPhoto?.signedUrl ?? "",
+        },
+      ]);
+      setPendingPhotos((current) =>
+        current.filter((pendingPhoto) => pendingPhoto.id !== photo.id),
+      );
+      setUploadedPhotoCount(index + 1);
+    }
+
+    return null;
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) {
+      return;
+    }
+
+    const formData = new FormData(event.currentTarget);
+    setIsSaving(true);
+    setState(EMPTY_ACTION_STATE);
+    try {
+      const result = await saveMaintenanceRecord(
+        recordId,
+        state,
+        formData,
+      );
+      if (result.error || !result.recordId) {
+        setState({
+          error: result.error ?? "No se recibió el identificador de la mantención guardada.",
+        });
+        return;
+      }
+
+      if (pendingPhotos.length > 0) {
+        setSavedMaintenanceId(result.recordId);
+        const uploadError = await uploadSelectedPhotos(
+          result.recordId,
+          pendingPhotos,
+        );
+        if (uploadError) {
+          setState({
+            success: "La mantención se guardó correctamente.",
+            error: `${uploadError} Puedes reintentar las fotos sin duplicar la mantención.`,
+          });
+          return;
+        }
+      }
+
+      router.push("/mantenciones");
+    } catch (saveError) {
+      setState({
+        error:
+          saveError instanceof Error
+            ? saveError.message
+            : "No se pudo guardar la mantención.",
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function retryPhotoUpload() {
+    if (!savedMaintenanceId || isSaving) {
+      return;
+    }
+    setIsSaving(true);
+    setState(EMPTY_ACTION_STATE);
+    try {
+      const uploadError = await uploadSelectedPhotos(
+        savedMaintenanceId,
+        pendingPhotos,
+      );
+      if (uploadError) {
+        setState({ error: uploadError });
+        return;
+      }
+      router.push("/mantenciones");
+    } catch (uploadError) {
+      setState({
+        error:
+          uploadError instanceof Error
+            ? uploadError.message
+            : "No se pudieron subir las fotos.",
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
   return (
-    <form className="form-card" action={formAction}>
+    <form className="form-card" onSubmit={(event) => void handleSubmit(event)}>
       <section className="form-section" aria-labelledby="customer-heading">
         <div className="section-heading">
           <span className="section-number" aria-hidden="true">
@@ -424,11 +588,58 @@ export function MaintenanceForm({
         </div>
       </section>
 
+      <section className="form-section" aria-labelledby="photos-heading">
+        <div className="section-heading">
+          <span className="section-number" aria-hidden="true">
+            05
+          </span>
+          <div>
+            <h2 id="photos-heading">Fotografías del trabajo</h2>
+            <p>
+              Adjunta imágenes de la instalación, el calefactor y los detalles
+              técnicos.
+            </p>
+          </div>
+        </div>
+        <MaintenancePhotoGallery
+          photos={savedPhotos}
+          pendingPhotos={pendingPhotos}
+          onPendingPhotosChange={setPendingPhotos}
+          onPhotoHidden={(photoId) =>
+            setSavedPhotos((current) =>
+              current.filter((photo) => photo.id !== photoId),
+            )
+          }
+          disabled={pending}
+        />
+        {isSaving && savedMaintenanceId ? (
+          <p className="photo-status" role="status">
+            Subiendo fotografías: {uploadedPhotoCount} de {uploadPhotoTotal}…
+          </p>
+        ) : null}
+        {savedMaintenanceId && pendingPhotos.length > 0 ? (
+          <div className="maintenance-photo-retry">
+            <p className="field-hint">
+              La mantención ya está guardada. Reintenta la subida de las fotos
+              pendientes para finalizar.
+            </p>
+            <button
+              className="submit-button"
+              type="button"
+              disabled={isSaving}
+              onClick={() => void retryPhotoUpload()}
+            >
+              {isSaving ? "Subiendo fotos..." : "Reintentar subida de fotos"}
+            </button>
+          </div>
+        ) : null}
+      </section>
+
       {editing ? (
         <section className="form-section">
           <div className="section-heading">
             <span className="section-number" aria-hidden="true">
-              05
+              06
             </span>
             <div>
               <h2>Auditoría</h2>
@@ -461,7 +672,9 @@ export function MaintenanceForm({
         </p>
         <button className="submit-button" type="submit" disabled={pending}>
           {pending
-            ? "Guardando..."
+            ? savedMaintenanceId
+              ? "Mantención guardada"
+              : "Guardando..."
             : editing
               ? "Guardar cambios"
               : "Guardar mantención"}

@@ -14,6 +14,7 @@ import { getAuthenticatedSupabase } from "./operational-server";
 export type OperationalActionState = {
   error?: string;
   success?: string;
+  recordId?: string;
 };
 
 const moduleNames: OperationalModule[] = [
@@ -497,7 +498,10 @@ export async function saveMaintenanceRecord(
     }
     revalidatePath("/mantenciones");
     revalidatePath("/inicio");
-    redirect("/mantenciones");
+    return {
+      success: "Mantención guardada.",
+      recordId: updatedMaintenance.id,
+    };
   }
 
   let clientWasCreated = false;
@@ -544,9 +548,11 @@ export async function saveMaintenanceRecord(
   equipmentId = newEquipment.id;
   equipmentWasCreated = true;
 
-  const { error: maintenanceInsertError } = await supabase
+  const { data: newMaintenance, error: maintenanceInsertError } = await supabase
     .from("mantenciones")
-    .insert({ ...service, equipo_id: equipmentId });
+    .insert({ ...service, equipo_id: equipmentId })
+    .select("id")
+    .single();
   if (maintenanceInsertError) {
     return {
       error: `No se pudo guardar la mantención: ${maintenanceInsertError.message} El ${
@@ -557,6 +563,9 @@ export async function saveMaintenanceRecord(
 
   revalidatePath("/mantenciones");
   revalidatePath("/inicio");
-  redirect("/mantenciones");
+  return {
+    success: "Mantención guardada.",
+    recordId: newMaintenance.id,
+  };
 }
 

@@ -496,6 +496,142 @@ h1 {
   font-weight: 800;
 }
 
+.maintenance-photos {
+  display: grid;
+  gap: 1rem;
+}
+
+.maintenance-photo-picker {
+  max-width: 40rem;
+}
+
+.maintenance-photo-picker input[type="file"] {
+  width: 100%;
+  min-height: 2.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  background: #fbfdfc;
+  padding: 0.55rem;
+  color: #30494d;
+}
+
+.maintenance-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  gap: 0.85rem;
+}
+
+.maintenance-photo-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: #fbfdfc;
+}
+
+.maintenance-photo-image {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #eaf0ef;
+}
+
+.maintenance-photo-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.maintenance-photo-caption {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.65rem 0.75rem 0.35rem;
+}
+
+.maintenance-photo-caption span {
+  overflow: hidden;
+  color: #30494d;
+  font-size: 0.78rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.maintenance-photo-caption small {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.maintenance-photo-hide-button {
+  min-height: 2.45rem;
+  margin: 0.35rem 0.65rem 0.65rem;
+  border: 1px solid #e8c8c4;
+  border-radius: 0.65rem;
+  background: #fffafa;
+  color: var(--danger);
+  padding: 0.45rem 0.65rem;
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 650;
+}
+
+.maintenance-photo-hide-button:hover {
+  border-color: var(--danger);
+  background: #fff4f2;
+}
+
+.maintenance-photo-hide {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.5rem 0.65rem 0.75rem;
+}
+
+.maintenance-photo-hide label {
+  color: #30494d;
+  font-size: 0.76rem;
+  font-weight: 650;
+}
+
+.maintenance-photo-hide textarea {
+  min-height: 4.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding: 0.55rem;
+  resize: vertical;
+}
+
+.maintenance-photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.maintenance-photo-actions .toolbar-button {
+  min-height: 2.35rem;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.75rem;
+}
+
+.maintenance-photo-retry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.maintenance-photo-retry .field-hint {
+  flex: 1 1 18rem;
+  margin: 0;
+}
+
+.photo-status {
+  margin: 0;
+  color: var(--green-dark);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
 .field {
   margin-bottom: 1rem;
 }

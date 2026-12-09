@@ -12,6 +12,7 @@ import {
   MaintenanceFormShell,
   type MaintenanceFormValues,
 } from "./maintenance-form";
+import type { MaintenancePhotoView } from "@/app/lib/maintenance-photo-types";
 import { OperationalForm, OperationalFormShell } from "./operational-form";
 
 function stringValue(value: unknown) {
@@ -67,6 +68,43 @@ async function loadMaintenanceForm(
     throw new Error("No se encontró el cliente asociado a esta mantención.");
   }
 
+  const { data: photoRows, error: photosError } = await supabase
+    .from("mantencion_fotos")
+    .select("id, storage_path, original_name, size_bytes, creado_en")
+    .eq("mantencion_id", recordId)
+    .eq("oculto", false)
+    .order("creado_en", { ascending: true });
+  if (photosError) {
+    throw new Error(`No se pudieron consultar las fotografías: ${photosError.message}`);
+  }
+
+  const signedPhotos: MaintenancePhotoView[] = [];
+  if (photoRows?.length) {
+    const { data: signedRows, error: signedError } = await supabase.storage
+      .from("mantenciones-fotos")
+      .createSignedUrls(
+        photoRows.map((photo) => photo.storage_path),
+        3600,
+      );
+    if (signedError) {
+      throw new Error(`No se pudieron cargar las fotografías: ${signedError.message}`);
+    }
+
+    for (let index = 0; index < photoRows.length; index += 1) {
+      const signedUrl = signedRows?.[index]?.signedUrl;
+      if (!signedUrl) {
+        throw new Error("No se pudo generar un enlace privado para una fotografía.");
+      }
+      signedPhotos.push({
+        id: photoRows[index].id,
+        originalName: photoRows[index].original_name,
+        sizeBytes: Number(photoRows[index].size_bytes),
+        createdAt: photoRows[index].creado_en,
+        signedUrl,
+      });
+    }
+  }
+
   const initialValues: MaintenanceFormValues = {
     nombre: stringValue(customer.nombre),
     rut: stringValue(customer.rut),
@@ -91,7 +129,11 @@ async function loadMaintenanceForm(
 
   return (
     <MaintenanceFormShell editing>
-      <MaintenanceForm recordId={recordId} initialValues={initialValues} />
+      <MaintenanceForm
+        recordId={recordId}
+        initialValues={initialValues}
+        initialPhotos={signedPhotos}
+      />
     </MaintenanceFormShell>
   );
 }
