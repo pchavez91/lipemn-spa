@@ -244,10 +244,14 @@ export function OperationalFormShell({
         : moduleLabels[module].toLocaleLowerCase("es-CL");
   const backHref =
     module === "caja" ? `/${module}?tipo=${entity}` : `/${module}`;
+  const topbarClassName =
+    module === "caja" && entity === "movimiento" && !editing
+        ? "topbar internal-topbar internal-topbar--cash-movement"
+        : "topbar internal-topbar";
 
   return (
     <main className="page">
-      <header className="topbar internal-topbar">
+        <header className={topbarClassName}>
         <div className="brand-block">
           <span className="brand-logo-frame">
             <Image

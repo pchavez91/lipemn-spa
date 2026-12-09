@@ -66,6 +66,20 @@ a {
   box-shadow: 0 0.8rem 2rem #18343e1c;
 }
 
+.internal-topbar--cash-movement {
+  min-height: 5.75rem;
+  align-items: center;
+  padding-block: 0.9rem;
+}
+
+.internal-topbar--cash-movement .brand-block {
+  display: flex;
+  min-width: 0;
+  min-height: 4rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
 .brand-logo-frame {
   display: grid;
   width: 4rem;

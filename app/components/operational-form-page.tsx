@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 import {
+  isMissingMaintenanceDateColumn,
+  maintenanceDateColumns,
   getOperationalTable,
   type CashEntity,
   type OperationalModule,
@@ -17,6 +19,68 @@ import { OperationalForm, OperationalFormShell } from "./operational-form";
 
 function stringValue(value: unknown) {
   return value === null || value === undefined ? "" : String(value);
+}
+
+type MaintenanceOptionRow = {
+  id: string;
+  tipo_trabajo: string;
+  fecha_servico?: string | null;
+  fecha_servicio?: string | null;
+  fecha?: string | null;
+  creado_en?: string | null;
+  created_at?: string | null;
+};
+
+function formatMaintenanceDate(value: unknown) {
+  if (typeof value !== "string" && typeof value !== "number") {
+    return "Fecha no disponible";
+  }
+  const dateValue = String(value);
+  const normalizedDate = /^\d{4}-\d{2}-\d{2}$/.test(dateValue)
+    ? `${dateValue}T12:00:00`
+    : dateValue;
+  const date = new Date(normalizedDate);
+  return Number.isNaN(date.getTime())
+    ? "Fecha no disponible"
+    : date.toLocaleDateString("es-CL", { timeZone: "America/Santiago" });
+}
+
+async function loadMaintenanceOptions(
+  supabase: Awaited<ReturnType<typeof getAuthenticatedSupabase>>,
+) {
+  let lastMissingColumnError: { code: string; message: string } | null = null;
+
+  for (const dateColumn of maintenanceDateColumns) {
+    const { data, error } = await supabase
+      .from("mantenciones")
+      .select(`id, ${dateColumn}, tipo_trabajo`)
+      .eq("oculto", false)
+      .order(dateColumn, { ascending: false })
+      .limit(200);
+
+    if (!error) {
+      const rows = (data ?? []) as MaintenanceOptionRow[];
+      return {
+        options: rows.map((maintenance) => ({
+          value: maintenance.id,
+          label: `${formatMaintenanceDate(maintenance[dateColumn])} · ${maintenance.tipo_trabajo}`,
+        })),
+        error: null,
+      };
+    }
+
+    if (!isMissingMaintenanceDateColumn(error)) {
+      return { options: [], error: error.message };
+    }
+    lastMissingColumnError = error;
+  }
+
+  return {
+    options: [],
+    error:
+      lastMissingColumnError?.message ??
+      "No se encontró una columna de fecha compatible en mantenciones.",
+  };
 }
 
 async function loadMaintenanceForm(
@@ -198,19 +262,11 @@ export async function OperationalFormPage({
   }
 
   if (module === "caja" && entity === "movimiento") {
-    const { data, error } = await supabase
-      .from("mantenciones")
-      .select("id, fecha_servico, tipo_trabajo")
-      .eq("oculto", false)
-      .order("fecha_servico", { ascending: false })
-      .limit(200);
-    if (error) {
-      optionErrors.push(error.message);
+    const result = await loadMaintenanceOptions(supabase);
+    if (result.error) {
+      optionErrors.push(result.error);
     } else {
-      options.maintenance = (data ?? []).map((maintenance) => ({
-        value: maintenance.id,
-        label: `${new Date(maintenance.fecha_servico).toLocaleDateString("es-CL")} · ${maintenance.tipo_trabajo}`,
-      }));
+      options.maintenance = result.options;
     }
   }
 
