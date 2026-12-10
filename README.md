@@ -93,6 +93,34 @@ El módulo `/caja` administra cuentas y movimientos separados en dos vistas:
 
 La interfaz utiliza una hoja de estilos adaptativa con tablas, formularios y navegación optimizados para escritorio y dispositivos móviles.
 
+## Capturas de pantalla
+
+### Acceso al sistema
+
+![Inicio de sesión de Lipenm SpA](./screenshot/Captura%20de%20pantalla%202026-12-09%20194657.png)
+
+### Dashboard financiero
+
+Vista del resumen financiero mensual en `/inicio`.
+
+![Dashboard financiero con indicadores y meta mensual](./screenshot/Captura%20de%20pantalla%202026-12-09%20194721.png)
+
+### Mantenciones
+
+Listado de servicios y formulario para registrar los datos del cliente y su equipo en `/mantenciones`.
+
+![Listado de mantenciones](./screenshot/Captura%20de%20pantalla%202026-12-09%20194749.png)
+
+![Formulario de registro de una mantención](./screenshot/Captura%20de%20pantalla%202026-12-09%20194818.png)
+
+### Gastos y caja
+
+Formularios para registrar gastos operativos y movimientos de caja.
+
+![Formulario de registro de gastos](./screenshot/Captura%20de%20pantalla%202026-12-09%20194836.png)
+
+![Formulario de registro de un movimiento de caja](./screenshot/Captura%20de%20pantalla%202026-12-09%20205643.png)
+
 ## Stack tecnológico
 
 ### Aplicación
